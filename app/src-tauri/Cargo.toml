@@ -59,7 +59,21 @@ git2 = { version = "0.19", default-features = false, features = ["vendored-libgi
 notify = "8.2"
 notify-debouncer-full = "0.7"
 reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
-keyring = { version = "3.5", features = ["apple-native", "windows-native", "linux-native"] }
+# Linux uses the `*-sync-persistent` combo, NOT bare `linux-native`. Bare
+# `linux-native` selects the kernel keyutils store, which keyring's own docs
+# describe as "completely in-memory and will not persist across reboots" — it
+# silently dropped every provider PAT on reboot. The persistent variant keeps
+# keyutils as a fast in-process cache and backs it with the DBus Secret Service,
+# so tokens survive. `crypto-rust` is mandatory once secret-service is in play
+# (it picks the session-encryption implementation) and keeps us off OpenSSL.
+# The secret-service deps are target-gated to Linux/BSD inside keyring, so
+# macOS and Windows builds are unaffected.
+keyring = { version = "3.5", features = [
+  "apple-native",
+  "windows-native",
+  "linux-native-sync-persistent",
+  "crypto-rust",
+] }
 url = "2.5"
 dirs = "6.0"
 zeroize = "1"

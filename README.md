@@ -29,7 +29,7 @@ without juggling a browser, a terminal, and three Electron apps.
 - **Works offline.** The local status keeps updating while you work; remote
   state resumes automatically when you reconnect.
 - **Tokens stay in the OS keychain.** macOS Keychain, Windows Credential
-  Manager, libsecret on Linux. Never on disk.
+  Manager, Secret Service on Linux. Never on disk.
 - **Keyboard-first.** `Ctrl/Cmd + K` opens the command palette. Everything
   else is one key away.
 - **i18n.** English and German ship today. OS locale is auto-detected.
@@ -257,6 +257,15 @@ User config is persisted under the OS-standard config directory:
 Contents: `settings.json` (scan paths, polling interval, default IDE,
 theme, locale, registered repos). **Tokens** live in the OS keychain
 under the service `eu.softventures.recrest` — never in a plain file.
+
+On **Linux** that keychain is the DBus Secret Service, fronted by a kernel
+keyutils cache for fast reads. A Secret Service provider must be running —
+`gnome-keyring` (GNOME, and the usual default elsewhere), KWallet with
+`kwallet-secrets` (KDE), or KeePassXC with Secret Service integration
+enabled. **Without one, saving a token fails outright** rather than silently
+storing something that won't survive a reboot: the write to the cache is
+rolled back and Recrest reports the error. If connecting a provider fails
+with a keychain error, install and start one of the above.
 
 ---
 

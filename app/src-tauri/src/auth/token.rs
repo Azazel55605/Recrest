@@ -16,6 +16,16 @@ use crate::identity;
 ///   Credential Manager, Secret Service on Linux). The service name is the
 ///   active build identifier (`identity::current_identifier()`) so dev and
 ///   prod entries are namespaced separately.
+///
+///   **On Linux this needs the `linux-native-sync-persistent` keyring
+///   feature, not bare `linux-native`** — see the comment on the `keyring`
+///   dependency in `Cargo.toml`. Bare `linux-native` resolves to the kernel
+///   keyutils store, which is in-memory only, so every token silently
+///   disappeared on reboot. The persistent combo keeps keyutils as a fast
+///   cache in front of the DBus Secret Service, which is what actually
+///   survives. It requires a running Secret Service provider (gnome-keyring,
+///   KWallet with `kwallet-secrets`, KeePassXC, …); with none installed,
+///   reads and writes fail and the user is asked to re-enter the token.
 /// * Debug builds (`#[cfg(debug_assertions)]`) delegate to [`FileBackend`],
 ///   a JSON file at `<app_data_dir>/dev-tokens.json` with `chmod 600` on
 ///   Unix. **Why:** the macOS keychain ACL is bound to the binary's code
